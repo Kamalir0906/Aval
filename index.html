@@ -94,6 +94,8 @@ nav a{padding-inline:0;font-size:.75rem}
 #cover #create[hidden],#cover #enter[hidden]{display:none}
 #cover #create p{margin:0}
 @media(min-aspect-ratio:1/1){#cover #create{position:static;translate:none;margin:0 auto}}
+nav a{font-size:.72rem}
+@media(min-width:820px){nav a{font-size:.95rem}}
 #cover [data-signin]{font-size:.9rem;padding:6px 16px;background:#fff;color:#3b1456}
 </style>
 
@@ -114,7 +116,7 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const today=()=>ymd(new Date());
 const nice=s=>{const [y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
 const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const PAGES=[['today','Today'],['calendar','Calendar'],['heart','Heart'],['goals','Goals'],['bucket','Bucket'],['review','Year']];
+const PAGES=[['today','Today'],['calendar','Calendar'],['heart','Heart'],['goals','Goals'],['bucket','Bucket'],['spend','Spend'],['review','Year']];
 const STAGES=[['Start','var(--mute)'],['Ongoing','var(--gold)'],['Almost completed','var(--rose)'],['Completed','var(--leaf)']];
 const MOODS=['Happy','Calm','Grateful','Tired','Anxious','Sad','Angry'];
 let items={},col=null,sel=today(),month=new Date(new Date().getFullYear(),new Date().getMonth(),1),horizon='year',mood='',openId=null,armed=false,composing=false,dirty=false,ready=false;
@@ -137,7 +139,7 @@ const MC={Happy:'#ffc94a',Calm:'#8fd6c8',Grateful:'#f7a8c8',Tired:'#c9bdd6',Anxi
 const back=(d,n)=>{const [y,m,x]=d.split('-');return ymd(new Date(y,m-1,x-n))};
 const streak=r=>{let d=today(),n=0;if(!r.days?.[d])d=back(d,1);while(r.days?.[d]){n++;d=back(d,1)}return n};
 const best=r=>{let top=0;for(const d in r.days||{}){if(!r.days[d]||r.days[back(d,1)])continue;let n=0,k=d;while(r.days[k]){n++;k=back(k,-1)}top=Math.max(top,n)}return top};
-let pinNote='',unlocked=false,lockMsg='',setting=false,year=new Date().getFullYear();
+let period='month',anchor=new Date(),pinNote='',unlocked=false,lockMsg='',setting=false,year=new Date().getFullYear();
 const lock=()=>items.lock;
 const locked=()=>!!lock()&&!unlocked;
 async function hash(t){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('')}
@@ -146,6 +148,8 @@ const LINES=['Small steps still move you forward.','You do not have to finish ev
 const PC=['#e0473f','#f4b12c','#f7a8c8','#8a5cc2'];
 function petal(i){const p=document.createElement('i');p.className='petal';p.style.left=Math.random()*100+'%';p.style.background=PC[i%4];p.style.animationDelay=Math.random()*(p.delay||.7)+'s';return p}
 function shower(){for(let i=0;i<28;i++){const p=petal(i);($('#sheet').open?$('#sheet'):document.body).append(p);setTimeout(()=>p.remove(),3600)}}
+const CATS=['Food','Travel','Shopping','Bills','Study','Health','Fun','Other'];
+const rs=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 const li=(id,text,done,act,meta)=>`<li class="item ${done?'done':''}"><input type="checkbox" id="c-${id}" data-act="${act}" data-id="${id}" ${done?'checked':''} aria-label="Done: ${esc(text)}"><button class="title" data-act="open" data-id="${id}">${esc(text)}${meta?`<span class="small"> · ${esc(meta)}</span>`:''}</button></li>`;
 const count=x=>x.checks?.length?`${x.checks.filter(c=>c.done).length}/${x.checks.length} steps`:'';
 const meta=x=>[x.time,count(x),x.notes?.length?x.notes.length+' notes':''].filter(Boolean).join(', ');
@@ -206,6 +210,27 @@ review(){
   <div class="stats">${stat(flowers,'flowers bloomed')}${stat(g.length,'goals completed')}${stat(b.length,'bucket dreams lived')}${stat(Math.max(0,...rt.map(best)),'best habit streak (days)')}${locked()?'':stat(f.length,'heart pages written')}</div></section>
   ${garden}<section class="card"><h2>Moments to keep</h2>${wins.map(x=>`<div class="entry">${esc(x.title)}<br><span class="small">${nice(x.doneAt)}</span></div>`).join('')||'<p class="empty">Completed goals and bucket dreams will gather here.</p>'}</section>
   <section class="card"><h2>App PIN</h2><p class="small">${items.applock?'On. The app asks for it when you open it. Saving again changes it.':'Ask for a PIN whenever the app is opened.'} It locks the screen and does not encrypt your entries.</p><form class="row gap" data-form="apin">${[['t','4 to 8 digit PIN'],['again','Repeat PIN']].map(([n,l])=>`<input type="password" id="ap-${n}" data-keep name="${n}" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="off" placeholder="${l}" aria-label="${l}">`).join('')}<input type="text" id="ap-word" data-keep name="word" required minlength="3" autocomplete="off" placeholder="Recovery word" aria-label="Recovery word"><button class="go">Save PIN</button></form><p class="small" role="status">${pinNote}</p></section><section class="card"><h2>Backup</h2><p class="small">Save a copy of your entries, or bring them in from another device. The file is not locked, so keep it private.</p><div class="row gap"><button data-act="export">Save backup</button><label>Restore <input type="file" id="restore" accept=".json"></label></div></section><section class="card"><h2>How you felt</h2>${locked()?'<p class="empty">Open the Heart tab with your PIN to see this.</p>':MOODS.map(m=>[m,f.filter(x=>x.mood===m).length]).filter(x=>x[1]).map(([m,n])=>`<div class="entry">${m}: ${n}</div>`).join('')||'<p class="empty">Pick a mood when you write.</p>'}</section>`},
+spend(){
+  const every=all('spend'),sum=a=>a.reduce((n,x)=>n+x.amount,0),budget=items.budget?.amount;
+  const Y=anchor.getFullYear(),M=anchor.getMonth(),D=anchor.getDate(),mon=new Date(Y,M,D-(anchor.getDay()+6)%7),sun=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6);
+  const range={week:[ymd(mon),ymd(sun)],month:[ymd(new Date(Y,M,1)),ymd(new Date(Y,M+1,0))],year:[Y+'-01-01',Y+'-12-31']};
+  const inR=p=>every.filter(x=>x.date>=range[p][0]&&x.date<=range[p][1]);
+  const short=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  const label={week:short(mon)+' – '+short(sun),month:anchor.toLocaleDateString('en-IN',{month:'long',year:'numeric'}),year:String(Y)};
+  const l=inR(period).sort((a,b)=>b.date.localeCompare(a.date)||b.made-a.made),total=sum(l);
+  const months=period==='year'?Array.from({length:12},(_,m)=>[new Date(Y,m,1).toLocaleDateString('en-IN',{month:'short'}),sum(l.filter(x=>Number(x.date.slice(5,7))===m+1))]).filter(x=>x[1]):[];
+  const bars=rows=>rows.map(([c,n])=>`<div class="gap"><div class="row" style="justify-content:space-between"><span>${c}</span><b>${rs(n)}</b></div><span class="bar"><i style="width:${n/total*100}%"></i></span></div>`).join('');
+  const cats=CATS.map(c=>[c,sum(l.filter(x=>x.cat===c))]).filter(c=>c[1]).sort((a,b)=>b[1]-a[1]);
+  return `<section class="card"><h2>Add a spending</h2><form data-form="spend" class="row gap"><input type="number" id="new-amt" data-keep name="t" min="0.01" max="10000000" step="0.01" inputmode="decimal" required placeholder="Amount ₹" aria-label="Amount in rupees"><select id="new-cat" data-keep name="cat" aria-label="Category">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><input type="date" id="new-sdate" data-keep name="date" value="${today()}" required aria-label="Date"><input type="text" id="new-snote" data-keep name="note" maxlength="100" placeholder="What for? (optional)" aria-label="What for"><button class="go">Add</button></form></section>
+  <section class="card"><div class="row">${[['week','Weekly'],['month','Monthly'],['year','Yearly']].map(([p,n])=>`<button class="chip" data-act="period" data-id="${p}" aria-pressed="${period===p}">${n}</button>`).join('')}</div>
+  <div class="row gap" style="justify-content:space-between"><button data-act="shift" data-id="-1" aria-label="Previous ${period}">‹</button><h2>${label[period]}</h2><button data-act="shift" data-id="1" aria-label="Next ${period}">›</button></div>
+  <span class="stat">${rs(total)}</span>
+  <div class="stats">${['week','month','year'].map(p=>`<div><b>${rs(sum(inR(p)))}</b><br><span class="small">${label[p]}</span></div>`).join('')}</div>
+  <p class="small">Today: ${rs(sum(every.filter(x=>x.date===today())))}${budget&&period==='month'?` · ${total>budget?rs(total-budget)+' over your budget':rs(budget-total)+' left of '+rs(budget)}`:''}</p>
+  ${budget&&period==='month'?`<span class="bar"><i style="width:${Math.min(100,total/budget*100)}%;${total>budget?'background:var(--rose)':''}"></i></span>`:''}
+  <form data-form="budget" class="row gap"><input type="number" id="new-budget" data-keep name="t" min="1" step="1" inputmode="numeric" required placeholder="Monthly budget ₹" aria-label="Monthly budget"><button>Set budget</button></form>
+  ${cats.length?'<h3 class="gap">By category</h3>'+bars(cats):''}${months.length?'<h3 class="gap">By month</h3>'+bars(months):''}</section>
+  <section class="card"><h2>Entries</h2>${l.map(x=>`<div class="entry"><b>${rs(x.amount)}</b> · ${esc(x.cat)}${x.note?' · '+esc(x.note):''}<br><span class="small">${nice(x.date)}</span> <button class="small" data-act="del" data-id="${x.id}">Delete</button></div>`).join('')||'<p class="empty">No spending noted in this period.</p>'}</section>`},
 bucket(){
   const b=all('bucket').sort((a,b)=>!!a.done-!!b.done||a.made-b.made);
   return `<section class="card"><h2>Bucket list</h2><p class="small">${b.filter(x=>x.done).length} of ${b.length} lived</p>${list(b.map(x=>li(x.id,x.title,x.done,'done',meta(x))),'A place, a skill, a feeling. What do you want to live once?')}${addForm('bucket','One day I will…')}</section>`}
@@ -263,6 +288,8 @@ document.addEventListener('click',e=>{
   else if(act==='mood'){mood=mood===id?'':id;render()}
   else if(act==='horizon'){horizon=id;render()}
   else if(act==='stage')patch(openId,{stage:Number(id),doneAt:id==='3'?today():''});
+  else if(act==='period'){period=id;render()}
+  else if(act==='shift'){const n=Number(id),d=anchor;anchor=period==='week'?new Date(d.getFullYear(),d.getMonth(),d.getDate()+7*n):period==='month'?new Date(d.getFullYear(),d.getMonth()+n,1):new Date(d.getFullYear()+n,d.getMonth(),1);render()}
   else if(act==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));a.download='aval-backup-'+today()+'.json';a.click()}
   else if(act==='year'){year+=Number(id);render()}
   else if(act==='setting'){setting=true;render()}
@@ -292,6 +319,8 @@ document.addEventListener('submit',e=>{
   else if(k==='daynote')add({type:'daynote',text:t,date:sel});
   else if(k==='feel'){const m=mood;mood='';add({type:'feel',text:t,mood:m,date:today()})}
   else if(k==='letter')add({type:'letter',text:t,open:v.get('open'),date:today()});
+  else if(k==='spend'){const n=Number(t);if(n>0){add({type:'spend',amount:n,cat:v.get('cat'),note:String(v.get('note')).trim(),date:v.get('date')});anchor=new Date(v.get('date')+'T00:00')}render()}
+  else if(k==='budget')put('budget',{type:'budget',amount:Number(t)});
   else if(k==='step')patch(openId,{checks:[...(items[openId].checks||[]),{text:t,done:false}]});
   else if(k==='talk')patch(openId,{notes:[...(items[openId].notes||[]),{text:t,date:today()}]});
 });
