@@ -1,0 +1,370 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6a2c8f"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px)}body{margin:0;min-height:100vh}[hidden]{display:none!important}</style></head><body>
+<title>அவள்</title>
+<meta name="claude:search" content="A private personal planner and journal. Plan the day, tick a daily checklist, keep calendar notes and feelings, and track yearly goals, short goals and a bucket list. Bright floral design with a watercolour opening screen and a flower string that blooms as tasks are done.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arima:wght@500;700&family=Catamaran:wght@400;500;700&display=swap">
+<style>
+/* Layout: side rail on laptop, bottom bar on phone; jasmine string is the signature */
+:root{--bg:#f3e4f4;--card:#fffafc;--ink:#2f1745;--mute:#705682;--line:#ebd3e8;--plum:#6a2c8f;--on:#fff;--gold:#f0a010;--rose:#d63a3f;--leaf:#1f7a70;--soft:#f8e8f4;--w1:#cdb0ee;--w2:#f7b4cf;
+--head:'Arima','Noto Sans Tamil',serif;--body:'Catamaran','Noto Sans Tamil',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1030;--card:#2b1a42;--ink:#f8effc;--mute:#c3aed3;--line:#4a3364;--plum:#d5a6f0;--on:#230f33;--gold:#ffc247;--rose:#ff8490;--leaf:#6ed8c0;--soft:#3a2455;--w1:#4a2470;--w2:#6b1f4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1e1030;--card:#2b1a42;--ink:#f8effc;--mute:#c3aed3;--line:#4a3364;--plum:#d5a6f0;--on:#230f33;--gold:#ffc247;--rose:#ff8490;--leaf:#6ed8c0;--soft:#3a2455;--w1:#4a2470;--w2:#6b1f4a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.3;text-wrap:balance}
+h2{font-size:1.15rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
+button.go{background:var(--plum);border-color:var(--plum);color:var(--on);font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;max-width:100%}
+textarea{width:100%;resize:vertical;min-height:84px}
+.shell{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 96px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:2.2rem;color:var(--plum)}
+#status{color:var(--mute);font-size:.85rem}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;gap:2px;background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+nav a{flex:1;text-align:center;text-decoration:none;color:var(--mute);border-radius:10px;padding:6px 2px;font-size:.82rem;font-weight:700}
+nav a[aria-current]{background:var(--plum);color:var(--on)}
+main{display:grid;gap:16px;margin-top:16px;min-width:0}
+@media(min-width:820px){.shell{display:grid;grid-template-columns:150px minmax(0,1fr);column-gap:28px;padding-block:24px}header{grid-column:1/-1}
+nav{position:sticky;top:16px;align-self:start;flex-direction:column;border:1px solid var(--line);border-radius:16px;padding:8px;margin-top:16px}nav a{text-align:left;padding:9px 12px;font-size:.95rem}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1040px){.board{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.two,.board,.stack{display:grid;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+form.row input[type=text]{flex:1 1 140px}
+ul{list-style:none;margin:10px 0 0;padding:0}
+li.item{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+li.item input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--leaf)}
+.title{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;border:0;background:none;padding:0;border-radius:4px}
+.done .title{text-decoration:line-through;color:var(--mute)}
+.small{font-size:.82rem;color:var(--mute)}
+.empty{color:var(--mute);margin:10px 0 0}
+.thread{position:relative;width:100%;overflow-x:auto;display:flex;gap:4px;padding:6px 0 2px;margin-top:8px}
+.thread svg{flex:none;width:30px;height:38px}
+.stage{border-top:4px solid var(--c)}
+.gcard{display:block;width:100%;text-align:left;border-radius:12px;padding:10px;margin-top:8px;background:var(--soft);border-color:transparent;overflow-wrap:anywhere}
+.bar{display:block;height:5px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf)}
+.chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--on)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center}
+.cal button{border-radius:10px;padding:6px 0;min-height:46px;line-height:1.2}
+.cal button[aria-pressed=true]{background:var(--plum);color:var(--on);border-color:var(--plum)}
+.cal button.now{border:2px solid var(--gold)}
+.dot{display:block;font-size:.7rem;color:var(--gold);height:10px}
+.entry{border-top:1px solid var(--line);padding:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+dialog{width:min(560px,94vw);max-height:88vh;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);padding:18px;overflow:auto}
+dialog::backdrop{background:rgba(20,5,30,.55)}
+.gap{margin-top:14px}
+body{background:radial-gradient(circle at 10% 8%,var(--w1),transparent 40%),radial-gradient(circle at 92% 28%,var(--w2),transparent 42%),radial-gradient(circle at 30% 90%,var(--w2),transparent 40%),var(--bg);background-attachment:fixed;min-height:100%}
+.card{border-top:5px solid var(--gold);box-shadow:0 6px 18px rgba(80,30,110,.10)}
+.two>.card:nth-child(2){border-top-color:var(--rose)}
+.card.stage{border-top-color:var(--c)}
+.card h2::before{content:"\273F";color:var(--rose);margin-right:6px}
+button.go{background:linear-gradient(100deg,#c42f45,#6a2c8f);border:0;color:#fff}
+nav a[aria-current]{background:linear-gradient(100deg,#c42f45,#6a2c8f);color:#fff}
+nav a{padding-inline:0;font-size:.75rem}
+.mood{display:grid;place-items:center;min-height:38px;border-radius:50%;background:var(--soft);font-size:.8rem}
+.mood[style]{color:#2f1745;font-weight:700}
+.stat{font:700 2rem var(--head);color:var(--plum);display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.stats div{background:var(--soft);border-radius:14px;padding:12px}
+#cover{position:fixed;inset:0;z-index:20;background:#d9b9e6;color:#3b1456;display:flex;justify-content:center}
+#cover img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+#cover .hello{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;right:16px;text-align:center}
+#cover h2{font-size:3rem;line-height:1.2}
+#cover p{margin:0 0 8px;font-weight:700}
+#cover button{background:linear-gradient(100deg,#c42f45,#6a2c8f);color:#fff;border:2px solid #fff;font-weight:700;font-size:1.05rem;padding:10px 28px;box-shadow:0 6px 20px rgba(60,10,90,.35)}
+#cover[hidden]{display:none}
+@media(min-aspect-ratio:1/1){#cover{align-items:center;gap:6vw}#cover img{width:auto;height:100%;order:-1}#cover .hello{position:static}}
+.petal{position:fixed;top:-20px;width:12px;height:18px;border-radius:80% 0 80% 0;pointer-events:none;z-index:30;animation:fall 2.6s ease-in forwards}
+#cover .petal{position:absolute;animation:fall 9s linear infinite;opacity:.8}
+@keyframes fall{to{translate:40px 105vh;rotate:420deg}}
+.today-line{font:500 1.1rem var(--head);margin:8px 0 0}
+.garden{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:3px;margin-top:12px}
+.garden i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+@media(prefers-reduced-motion:reduce){.petal{display:none}}
+#cover #pin{width:11em;margin-bottom:8px;background:#fff;color:#2f1745}
+#cover #forgotpin{font-size:.85rem;padding:4px 14px;background:#fff;color:#3b1456}
+#cover #create{display:grid;gap:8px;justify-items:center;position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:50%;translate:-50%;width:min(290px,90vw);background:rgba(255,250,252,.93);color:#2f1745;border-radius:18px;padding:14px}
+#cover #create input{width:100%;background:#fff;color:#2f1745}
+#cover #create[hidden],#cover #enter[hidden]{display:none}
+#cover #create p{margin:0}
+@media(min-aspect-ratio:1/1){#cover #create{position:static;translate:none;margin:0 auto}}
+</style>
+
+<div id="cover"><img src="cover.jpg" alt="Watercolour of a woman with a crown of red and yellow flowers"><div class="hello"><h2>அவள்</h2><p id="greet">Hello, you</p><form id="enter"><input id="pin" type="password" autocomplete="off" placeholder="Enter PIN" aria-label="PIN" hidden> <button id="start">Start my day ✿</button></form><p id="pinmsg" role="status"></p><form id="create" hidden><b>Create your PIN</b><input id="cp" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="off" placeholder="New PIN, 4 to 8 digits" aria-label="New PIN, 4 to 8 digits"><input id="cp2" type="password" inputmode="numeric" required autocomplete="off" placeholder="Repeat PIN" aria-label="Repeat PIN"><input id="cw" type="text" minlength="3" required autocomplete="off" placeholder="Recovery word" aria-label="Recovery word"><button>Save and start ✿</button><p id="createmsg" role="status"></p></form><button id="forgotpin" type="button" hidden>Forgot PIN</button></div></div>
+<div class="shell">
+<header><h1>அவள்</h1><span id="status">Opening your notebook…</span></header>
+<nav id="nav" aria-label="Sections"></nav>
+<main id="view"></main>
+</div>
+<dialog id="sheet" aria-label="Details"></dialog>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const nice=s=>{const [y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})};
+const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const PAGES=[['today','Today'],['calendar','Calendar'],['heart','Heart'],['goals','Goals'],['bucket','Bucket'],['review','Year']];
+const STAGES=[['Start','var(--mute)'],['Ongoing','var(--gold)'],['Almost completed','var(--rose)'],['Completed','var(--leaf)']];
+const MOODS=['Happy','Calm','Grateful','Tired','Anxious','Sad','Angry'];
+let items={},col=null,sel=today(),month=new Date(new Date().getFullYear(),new Date().getMonth(),1),horizon='year',mood='',openId=null,armed=false,composing=false,dirty=false,ready=false;
+const chains={};
+const all=t=>Object.entries(items).filter(([,v])=>v.type===t).map(([id,v])=>({id,...v}));
+const by=k=>(a,b)=>String(a[k]||'~').localeCompare(String(b[k]||'~'));
+
+/* storage */
+const LS='aval-items';
+function localSave(){try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){status('Could not save on this device')}}
+function status(t){$('#status').textContent=t}
+function persist(id){
+  if(!col){localSave();return}
+  const data=items[id]?JSON.parse(JSON.stringify(items[id])):null;
+  chains[id]=(chains[id]||Promise.resolve()).then(()=>data?col.doc(id).set(data):col.doc(id).delete())
+   .then(()=>status('Saved and synced'))
+   .catch(()=>status('Last change was not saved. Check your connection and try again.'));
+}
+function put(id,v){items[id]=v;persist(id);render()}
+function patch(id,p){if(items[id])put(id,{...items[id],...p})}
+function add(v){const id=uidNew();put(id,{checks:[],notes:[],made:Date.now(),...v});return id}
+function remove(id){delete items[id];persist(id);render()}
+
+/* pieces */
+const bud=(on,i)=>`<svg viewBox="0 0 30 38" aria-hidden="true"><path d="M0 8Q15 14 30 8M15 11v8" fill="none" stroke="var(--leaf)" stroke-width="1.5"/>${on?`<g fill="${i%2?'#f4b12c':'#e0473f'}">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="15" cy="20" rx="3" ry="6" transform="rotate(${a} 15 26)"/>`).join('')}</g><circle cx="15" cy="26" r="3.5" fill="#ffd45c" stroke="#a5531a"/>`:`<ellipse cx="15" cy="25" rx="4" ry="7" fill="var(--soft)" stroke="var(--mute)"/>`}</svg>`;
+const MC={Happy:'#ffc94a',Calm:'#8fd6c8',Grateful:'#f7a8c8',Tired:'#c9bdd6',Anxious:'#ffab76',Sad:'#9dbdf2',Angry:'#ff8d85'};
+const back=(d,n)=>{const [y,m,x]=d.split('-');return ymd(new Date(y,m-1,x-n))};
+const streak=r=>{let d=today(),n=0;if(!r.days?.[d])d=back(d,1);while(r.days?.[d]){n++;d=back(d,1)}return n};
+const best=r=>{let top=0;for(const d in r.days||{}){if(!r.days[d]||r.days[back(d,1)])continue;let n=0,k=d;while(r.days[k]){n++;k=back(k,-1)}top=Math.max(top,n)}return top};
+let pinNote='',unlocked=false,lockMsg='',setting=false,year=new Date().getFullYear();
+const lock=()=>items.lock;
+const locked=()=>!!lock()&&!unlocked;
+async function hash(t){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('')}
+const pinForm=(kind,label,btn)=>`<form class="row gap" data-form="${kind}"><input type="password" id="new-${kind}" data-keep name="t" inputmode="numeric" pattern="[0-9]{4,8}" title="4 to 8 digits" required autocomplete="off" placeholder="${label}" aria-label="${label}"><button class="go">${btn}</button></form>`;
+const LINES=['Small steps still move you forward.','You do not have to finish everything to have done well.','Be as gentle with yourself as you are with a friend.','Start with the easiest thing. The rest will follow.','Rest is part of the plan.','One honest hour is a good hour.','You have begun hard things before.','Drink some water, then begin.','Progress counts even when nobody sees it.','Leave a little room for joy today.'];
+const PC=['#e0473f','#f4b12c','#f7a8c8','#8a5cc2'];
+function petal(i){const p=document.createElement('i');p.className='petal';p.style.left=Math.random()*100+'%';p.style.background=PC[i%4];p.style.animationDelay=Math.random()*(p.delay||.7)+'s';return p}
+function shower(){for(let i=0;i<28;i++){const p=petal(i);($('#sheet').open?$('#sheet'):document.body).append(p);setTimeout(()=>p.remove(),3600)}}
+const li=(id,text,done,act,meta)=>`<li class="item ${done?'done':''}"><input type="checkbox" id="c-${id}" data-act="${act}" data-id="${id}" ${done?'checked':''} aria-label="Done: ${esc(text)}"><button class="title" data-act="open" data-id="${id}">${esc(text)}${meta?`<span class="small"> · ${esc(meta)}</span>`:''}</button></li>`;
+const count=x=>x.checks?.length?`${x.checks.filter(c=>c.done).length}/${x.checks.length} steps`:'';
+const meta=x=>[x.time,count(x),x.notes?.length?x.notes.length+' notes':''].filter(Boolean).join(', ');
+const list=(rows,empty)=>rows.length?`<ul>${rows.join('')}</ul>`:`<p class="empty">${empty}</p>`;
+const addForm=(kind,ph,extra='')=>`<form class="row gap" data-form="${kind}"><input type="text" id="new-${kind}" data-keep name="t" placeholder="${ph}" aria-label="${ph}" required maxlength="200">${extra}<button class="go">Add</button></form>`;
+const timeIn='<input type="time" id="new-time" data-keep name="time" aria-label="Time (optional)">';
+
+const views={
+today(){
+  const d=today(),tasks=all('task').filter(t=>t.date===d).sort(by('time')),rt=all('routine').sort(by('made'));
+  const old=all('task').filter(t=>t.date<d&&!t.done);
+  const flags=[...rt.map(r=>!!r.days?.[d]),...tasks.map(t=>!!t.done)];
+  const line=LINES[Math.floor(Date.parse(d)/864e5)%LINES.length];
+  return `<section class="card"><h2>${nice(d)}</h2><p class="today-line">${line}</p><p class="small">${flags.length?`${flags.filter(Boolean).length} of ${flags.length} flowers bloomed`:'Add a task and your flower string starts here.'}</p><div class="thread">${flags.sort((a,b)=>b-a).map(bud).join('')}</div></section>
+  <div class="two"><section class="card"><h2>Today's schedule</h2>${list(tasks.map(t=>li(t.id,t.title,t.done,'done',meta(t))),'Nothing planned yet.')}${addForm('task','What will you do today?',timeIn)}</section>
+  <section class="card"><h2>Daily checklist</h2><p class="small">Repeats every day</p>${list(rt.map(r=>li(r.id,r.title,r.days?.[d],'routine',[streak(r)?streak(r)+' day streak':'',meta(r)].filter(Boolean).join(', '))),'Add habits like water, reading or revision.')}${addForm('routine','New daily habit')}</section></div>
+  ${old.length?`<section class="card"><h2>Still waiting</h2>${list(old.map(t=>li(t.id,t.title,false,'done',nice(t.date))),'')}<button class="gap" data-act="carry">Move all to today</button></section>`:''}`},
+calendar(){
+  const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  const marked=new Set([...all('task'),...all('daynote')].map(x=>x.date));
+  let cells=['S','M','T','W','T','F','S'].map(x=>`<span class="small">${x}</span>`).join('')+'<span></span>'.repeat(first);
+  for(let i=1;i<=n;i++){const k=ymd(new Date(y,m,i));cells+=`<button data-act="day" data-id="${k}" aria-pressed="${k===sel}" class="${k===today()?'now':''}" aria-label="${nice(k)}">${i}<span class="dot">${marked.has(k)?'●':''}</span></button>`}
+  const notes=all('daynote').filter(x=>x.date===sel).sort(by('made')),tasks=all('task').filter(x=>x.date===sel).sort(by('time'));
+  return `<div class="two"><section class="card"><div class="row" style="justify-content:space-between"><button data-act="month" data-id="-1" aria-label="Previous month">‹</button><h2>${month.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h2><button data-act="month" data-id="1" aria-label="Next month">›</button></div><div class="cal">${cells}</div></section>
+  <section class="card"><h2>${nice(sel)}</h2>${list(tasks.map(t=>li(t.id,t.title,t.done,'done',meta(t))),'No tasks on this day.')}${addForm('caltask','Plan something',timeIn)}
+  <h3 class="gap">Notes</h3>${notes.map(x=>`<div class="entry">${esc(x.text)}<br><button class="small" data-act="del" data-id="${x.id}">Delete</button></div>`).join('')||'<p class="empty">No notes on this day.</p>'}
+  <form data-form="daynote" class="gap"><textarea id="new-daynote" data-keep name="t" required maxlength="4000" aria-label="Note for this day" placeholder="Note for this day"></textarea><button class="go">Save note</button></form></section></div>`},
+heart(){
+  if(locked())return `<section class="card"><h2>Your heart is locked</h2>${pinForm('unlock','Enter PIN','Open')}<p class="small">${lockMsg}</p><button class="gap" data-act="forgot">Forgot PIN</button></section>`;
+  const mm=month.getMonth(),yy=month.getFullYear(),feels={};all('feel').sort((a,b)=>a.made-b.made).forEach(x=>{if(x.mood)feels[x.date]=x.mood});
+  let g=['S','M','T','W','T','F','S'].map(x=>`<span class="small">${x}</span>`).join('')+'<span></span>'.repeat(new Date(yy,mm,1).getDay());
+  for(let i=1;i<=new Date(yy,mm+1,0).getDate();i++){const md=feels[ymd(new Date(yy,mm,i))];g+=`<span class="mood" ${md?`style="background:${MC[md]}" title="${md}" aria-label="${i}: ${md}"`:''}>${i}</span>`}
+  const cal=`<section class="card"><div class="row" style="justify-content:space-between"><button data-act="month" data-id="-1" aria-label="Previous month">‹</button><h2>Moods, ${month.toLocaleDateString('en-IN',{month:'short',year:'numeric'})}</h2><button data-act="month" data-id="1" aria-label="Next month">›</button></div><div class="cal">${g}</div><div class="row gap">${MOODS.map(x=>`<span class="small" style="border-left:12px solid ${MC[x]};padding-left:4px">${x}</span>`).join('')}</div></section>`;
+  const pin=`<section class="card"><h2>Screen lock</h2><p class="small">Hides this tab from someone holding your phone. It does not encrypt your writing.</p>${lock()?'<div class="row gap"><button data-act="locknow">Lock now</button><button data-act="unpin">Remove PIN</button></div>':setting?pinForm('setpin','New PIN, 4 to 8 digits','Save PIN'):'<button class="gap" data-act="setting">Set a PIN</button>'}</section>`;
+  const e=all('feel').sort((a,b)=>b.made-a.made);
+  const tm=back(today(),-1),ls=all('letter').sort(by('open'));
+  const letters=`<section class="card"><h2>Letters to future me</h2><p class="small">Write now. It stays sealed until the day you choose.</p>${ls.map(x=>`<div class="entry">${x.open<=today()?`<span class="small">Written ${nice(x.date)}</span><br>${esc(x.text)}`:`💌 Sealed until ${nice(x.open)}`}<br><button class="small" data-act="del" data-id="${x.id}">Delete</button></div>`).join('')}
+  <form data-form="letter" class="gap"><textarea id="new-letter" data-keep name="t" required maxlength="6000" aria-label="Letter" placeholder="Dear me, when you read this…"></textarea><div class="row"><label class="row">Open on <input type="date" id="new-open" data-keep name="open" min="${tm}" required></label><button class="go">Seal it</button></div></form></section>`;
+  return `<section class="card"><h2>What do you feel?</h2><div class="row gap">${MOODS.map(x=>`<button class="chip" data-act="mood" data-id="${x}" aria-pressed="${mood===x}">${x}</button>`).join('')}</div>
+  <form data-form="feel" class="gap"><textarea id="new-feel" data-keep name="t" required maxlength="8000" style="min-height:150px" aria-label="Your feelings" placeholder="Write it as it is. This space is yours."></textarea><button class="go">Keep this</button></form></section>
+  <section class="card"><h2>Past pages</h2>${e.map(x=>`<div class="entry"><span class="small">${nice(x.date)}${x.mood?' · '+esc(x.mood):''}</span><br>${esc(x.text)}<br><button class="small" data-act="del" data-id="${x.id}">Delete</button></div>`).join('')||'<p class="empty">Your first page will appear here.</p>'}</section>${letters}${cal}${pin}`},
+goals(){
+  const g=all('goal').filter(x=>x.horizon===horizon).sort(by('due'));
+  return `<div class="row"><button class="chip" data-act="horizon" data-id="year" aria-pressed="${horizon==='year'}">Year goals</button><button class="chip" data-act="horizon" data-id="short" aria-pressed="${horizon==='short'}">Short-term goals</button></div>
+  <section class="card">${addForm('goal',horizon==='year'?'A goal for this year':'A goal for the coming weeks','<input type="date" id="new-due" data-keep name="due" aria-label="Target date (optional)">')}</section>
+  <div class="board">${STAGES.map(([name,c],i)=>{const l=g.filter(x=>x.stage===i);return `<section class="card stage" style="--c:${c}"><h2>${name} <span class="small">${l.length}</span></h2>${l.map(x=>{const p=x.checks?.length?x.checks.filter(k=>k.done).length/x.checks.length*100:0;return `<button class="gcard" data-act="open" data-id="${x.id}"><b>${esc(x.title)}</b><br><span class="small">${esc([x.due?'by '+nice(x.due):'',meta(x)].filter(Boolean).join(', ')||'Tap to add steps and notes')}</span><span class="bar"><i style="width:${p}%"></i></span></button>`}).join('')||'<p class="empty">Nothing here.</p>'}</section>`}).join('')}</div>`},
+review(){
+  const y=String(year),inY=d=>d&&d.startsWith(y),rt=all('routine');
+  const stat=(n,l)=>`<div><span class="stat">${n}</span>${l}</div>`;
+  const f=all('feel').filter(x=>inY(x.date)),g=all('goal').filter(x=>x.stage===3&&inY(x.doneAt)),b=all('bucket').filter(x=>x.done&&inY(x.doneAt));
+  const flowers=all('task').filter(x=>x.done&&inY(x.date)).length+rt.reduce((n,r)=>n+Object.entries(r.days||{}).filter(([d,v])=>v&&inY(d)).length,0);
+  const wins=[...g,...b].sort(by('doneAt'));
+  const days={};all('task').filter(x=>x.done&&inY(x.date)).forEach(x=>days[x.date]=(days[x.date]||0)+1);
+  rt.forEach(r=>Object.entries(r.days||{}).forEach(([d,v])=>{if(v&&inY(d))days[d]=(days[d]||0)+1}));
+  let dots='';for(let i=0,k=y+'-01-01';k.startsWith(y)&&i<366;i++,k=back(k,-1))dots+=`<i title="${nice(k)}: ${days[k]||0} done" ${days[k]?`style="background:${PC[Math.min(days[k],4)-1]}"`:''}></i>`;
+  const garden=`<section class="card"><h2>Your garden</h2><p class="small">One dot for each day. ${Object.keys(days).length} days have bloomed.</p><div class="garden">${dots}</div></section>`;
+  return `<section class="card"><div class="row" style="justify-content:space-between"><button data-act="year" data-id="-1" aria-label="Previous year">‹</button><h2>Your ${y}</h2><button data-act="year" data-id="1" aria-label="Next year">›</button></div>
+  <div class="stats">${stat(flowers,'flowers bloomed')}${stat(g.length,'goals completed')}${stat(b.length,'bucket dreams lived')}${stat(Math.max(0,...rt.map(best)),'best habit streak (days)')}${locked()?'':stat(f.length,'heart pages written')}</div></section>
+  ${garden}<section class="card"><h2>Moments to keep</h2>${wins.map(x=>`<div class="entry">${esc(x.title)}<br><span class="small">${nice(x.doneAt)}</span></div>`).join('')||'<p class="empty">Completed goals and bucket dreams will gather here.</p>'}</section>
+  <section class="card"><h2>App PIN</h2><p class="small">${items.applock?'On. The app asks for it when you open it. Saving again changes it.':'Ask for a PIN whenever the app is opened.'} It locks the screen and does not encrypt your entries.</p><form class="row gap" data-form="apin">${[['t','4 to 8 digit PIN'],['again','Repeat PIN']].map(([n,l])=>`<input type="password" id="ap-${n}" data-keep name="${n}" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="off" placeholder="${l}" aria-label="${l}">`).join('')}<input type="text" id="ap-word" data-keep name="word" required minlength="3" autocomplete="off" placeholder="Recovery word" aria-label="Recovery word"><button class="go">Save PIN</button></form><p class="small" role="status">${pinNote}</p></section><section class="card"><h2>Backup</h2><p class="small">Save a copy of your entries, or bring them in from another device. The file is not locked, so keep it private.</p><div class="row gap"><button data-act="export">Save backup</button><label>Restore <input type="file" id="restore" accept=".json"></label></div></section><section class="card"><h2>How you felt</h2>${locked()?'<p class="empty">Open the Heart tab with your PIN to see this.</p>':MOODS.map(m=>[m,f.filter(x=>x.mood===m).length]).filter(x=>x[1]).map(([m,n])=>`<div class="entry">${m}: ${n}</div>`).join('')||'<p class="empty">Pick a mood when you write.</p>'}</section>`},
+bucket(){
+  const b=all('bucket').sort((a,b)=>!!a.done-!!b.done||a.made-b.made);
+  return `<section class="card"><h2>Bucket list</h2><p class="small">${b.filter(x=>x.done).length} of ${b.length} lived</p>${list(b.map(x=>li(x.id,x.title,x.done,'done',meta(x))),'A place, a skill, a feeling. What do you want to live once?')}${addForm('bucket','One day I will…')}</section>`}
+};
+
+let recovering=false;
+function gate(){
+  const a=ready&&items.applock,p=$('#pin');
+  p.hidden=!a;$('#forgotpin').hidden=!a;
+  $('#create').hidden=!(ready&&!items.applock);$('#enter').hidden=!!(ready&&!items.applock);
+  p.type=recovering?'text':'password';p.placeholder=recovering?'Recovery word':'Enter PIN';
+  $('#start').textContent=a?'Unlock ✿':'Start my day ✿';
+  $('#forgotpin').textContent=recovering?'Use PIN instead':'Forgot PIN';
+}
+function page(){const h=location.hash.slice(1);return views[h]?h:'today'}
+function keep(root,fn){
+  const vals={};root.querySelectorAll('[data-keep]').forEach(e=>vals[e.id]=[e.value,e.defaultValue]);
+  const a=document.activeElement,id=a&&root.contains(a)?a.id:'',s=a?.selectionStart,en=a?.selectionEnd;
+  fn();
+  for(const k in vals){const e=document.getElementById(k);if(e&&root.contains(e)&&vals[k][0]!==vals[k][1])e.value=vals[k][0]}
+  if(id){const e=document.getElementById(id);if(e){e.focus({preventScroll:true});try{e.setSelectionRange(s,en)}catch(x){}}}
+}
+function render(){
+  if(composing){dirty=true;return}
+  const p=page();
+  $('#nav').innerHTML=PAGES.map(([k,n])=>`<a href="#${k}" ${k===p?'aria-current="page"':''}>${n}</a>`).join('');
+  keep($('#view'),()=>$('#view').innerHTML=views[p]());
+  if(openId)renderSheet();
+  gate();
+}
+function renderSheet(){
+  const x=items[openId],d=$('#sheet');
+  if(!x){openId=null;d.close();return}
+  keep(d,()=>d.innerHTML=`<div class="row" style="justify-content:space-between"><span class="small">${{task:'Task',routine:'Daily habit',goal:'Goal',bucket:'Bucket list'}[x.type]}</span><button data-act="close">Close</button></div>
+  <input type="text" id="s-title-${openId}" data-keep data-field="title" value="${esc(x.title)}" aria-label="Title" style="width:100%;margin-top:10px;font-weight:700">
+  ${x.type==='goal'?`<div class="row gap">${STAGES.map(([n],i)=>`<button class="chip" data-act="stage" data-id="${i}" aria-pressed="${x.stage===i}">${n}</button>`).join('')}</div><label class="row gap">Target date <input type="date" id="s-due-${openId}" data-field="due" value="${esc(x.due)}"></label>`:''}
+  ${x.type==='task'?`<div class="row gap"><input type="date" id="s-date-${openId}" data-field="date" value="${esc(x.date)}" aria-label="Date"><input type="time" id="s-time-${openId}" data-field="time" value="${esc(x.time)}" aria-label="Time"></div>`:''}
+  <h3 class="gap">Checklist</h3><ul>${(x.checks||[]).map((c,i)=>`<li class="item ${c.done?'done':''}"><input type="checkbox" id="k-${i}" data-act="check" data-id="${i}" ${c.done?'checked':''} aria-label="${esc(c.text)}"><span class="title">${esc(c.text)}</span><button data-act="uncheck" data-id="${i}" aria-label="Remove step">×</button></li>`).join('')}</ul>${addForm('step','Add a step')}
+  <h3 class="gap">Discussion notes</h3>${(x.notes||[]).map(n=>`<div class="entry"><span class="small">${nice(n.date)}</span><br>${esc(n.text)}</div>`).join('')||'<p class="empty">Write what was discussed or decided.</p>'}
+  <form data-form="talk" class="gap"><textarea id="new-talk-${openId}" data-keep name="t" required maxlength="3000" aria-label="Discussion note" placeholder="Who said what, what next"></textarea><button class="go">Add note</button></form>
+  <button class="gap" data-act="destroy" style="color:var(--rose)">${armed?'Tap again to delete for good':'Delete'}</button>`);
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||!ready)return;
+  const {act,id}=b.dataset;
+  if((b.type==='checkbox'&&b.checked)||(act==='stage'&&id==='3'))shower();
+  if(act==='done')patch(id,{done:b.checked,doneAt:b.checked?today():''});
+  else if(act==='routine')patch(id,{days:{...items[id].days,[today()]:b.checked}});
+  else if(act==='open'){openId=id;armed=false;$('#sheet').innerHTML='';renderSheet();$('#sheet').showModal()}
+  else if(act==='close')$('#sheet').close();
+  else if(act==='carry')all('task').filter(t=>t.date<today()&&!t.done).forEach(t=>patch(t.id,{date:today()}));
+  else if(act==='day'){sel=id;render()}
+  else if(act==='month'){month=new Date(month.getFullYear(),month.getMonth()+Number(id),1);render()}
+  else if(act==='mood'){mood=mood===id?'':id;render()}
+  else if(act==='horizon'){horizon=id;render()}
+  else if(act==='stage')patch(openId,{stage:Number(id),doneAt:id==='3'?today():''});
+  else if(act==='export'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:'application/json'}));a.download='aval-backup-'+today()+'.json';a.click()}
+  else if(act==='year'){year+=Number(id);render()}
+  else if(act==='setting'){setting=true;render()}
+  else if(act==='locknow'){unlocked=false;render()}
+  else if(act==='unapin'){pinNote='PIN removed.';remove('applock')}
+  else if(act==='unpin')remove('lock');
+  else if(act==='forgot'){if(b.dataset.armed){lockMsg='';remove('lock')}else{b.dataset.armed=1;b.textContent='Tap again to remove the PIN'}}
+  else if(act==='check')patch(openId,{checks:items[openId].checks.map((c,i)=>i==id?{...c,done:b.checked}:c)});
+  else if(act==='uncheck')patch(openId,{checks:items[openId].checks.filter((c,i)=>i!=id)});
+  else if(act==='destroy'){if(!armed){armed=true;renderSheet()}else{const x=openId;$('#sheet').close();openId=null;remove(x)}}
+  else if(act==='del'){if(b.dataset.armed)remove(id);else{b.dataset.armed=1;b.textContent='Tap again to delete'}}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;e.preventDefault();if(!ready)return;
+  const v=new FormData(f),t=String(v.get('t')||'').trim(),k=f.dataset.form;if(!t)return;
+  f.reset();
+  if(k==='apin'){
+    if(t!==v.get('again')){pinNote='The two PINs did not match. Try again.';render();return}
+    Promise.all([hash(t),hash(String(v.get('word')).trim().toLowerCase())]).then(([h,w])=>{pinNote='PIN saved.';put('applock',{type:'applock',hash:h,word:w})});return}
+  if(k==='setpin'){hash(t).then(h=>{unlocked=true;setting=false;put('lock',{type:'lock',hash:h})});return}
+  if(k==='unlock'){hash(t).then(h=>{unlocked=h===lock()?.hash;lockMsg=unlocked?'':'That PIN did not match.';render()});return}
+  if(k==='task')add({type:'task',title:t,date:today(),time:v.get('time')});
+  else if(k==='caltask')add({type:'task',title:t,date:sel,time:v.get('time')});
+  else if(k==='routine')add({type:'routine',title:t,days:{}});
+  else if(k==='goal')add({type:'goal',title:t,horizon,stage:0,due:v.get('due')});
+  else if(k==='bucket')add({type:'bucket',title:t});
+  else if(k==='daynote')add({type:'daynote',text:t,date:sel});
+  else if(k==='feel'){const m=mood;mood='';add({type:'feel',text:t,mood:m,date:today()})}
+  else if(k==='letter')add({type:'letter',text:t,open:v.get('open'),date:today()});
+  else if(k==='step')patch(openId,{checks:[...(items[openId].checks||[]),{text:t,done:false}]});
+  else if(k==='talk')patch(openId,{notes:[...(items[openId].notes||[]),{text:t,date:today()}]});
+});
+document.addEventListener('change',e=>{
+  const f=e.target.dataset.field;if(!f||!openId)return;
+  const v=e.target.value.trim();
+  e.target.defaultValue=e.target.value;
+  if(v||f==='due'||f==='time')patch(openId,{[f]:v});
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='restore'||!e.target.files[0])return;
+  try{const data=JSON.parse(await e.target.files[0].text());let n=0;
+    for(const [k,v] of Object.entries(data))if(/^[a-z0-9]+$/i.test(k)&&v&&typeof v.type==='string'&&v.type!=='applock'){items[k]=v;n++}
+    localSave();render();status(n+' entries restored')}catch(x){status('That file is not an அவள் backup.')}
+});
+document.addEventListener('compositionstart',()=>composing=true);
+document.addEventListener('compositionend',()=>{composing=false;if(dirty){dirty=false;setTimeout(render)}});
+$('#sheet').addEventListener('close',()=>{openId=null});
+addEventListener('hashchange',()=>{if(page()!=='heart'&&page()!=='review')unlocked=false;render();scrollTo(0,0)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)unlocked=false;if(ready)render()});
+for(let i=0;i<14;i++){const p=petal(i);p.delay=9;p.style.animationDelay=Math.random()*9+'s';p.style.translate='0 -30px';$('#cover').append(p)}
+const hr=new Date().getHours();$('#greet').textContent=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+$('.shell').inert=true;
+const enter=()=>{$('#cover').hidden=true;$('.shell').inert=false;$('#pinmsg').textContent='';location.hash='today'};
+$('#enter').addEventListener('submit',async e=>{
+  e.preventDefault();e.stopPropagation();
+  if(!ready){$('#pinmsg').textContent='Still opening. Try again in a moment.';return}
+  const a=items.applock;if(!a)return enter();
+  const v=$('#pin').value.trim();$('#pin').value='';
+  if(await hash(recovering?v.toLowerCase():v)!==(recovering?a.word:a.hash)){$('#pinmsg').textContent='That did not match.';return}
+  if(recovering){recovering=false;remove('applock');$('#pinmsg').textContent='Create a new PIN.';return}
+  enter();
+});
+$('#create').addEventListener('submit',async e=>{
+  e.preventDefault();e.stopPropagation();
+  const t=$('#cp').value;
+  if(t!==$('#cp2').value){$('#createmsg').textContent='The two PINs did not match.';return}
+  const [h,w]=await Promise.all([hash(t),hash($('#cw').value.trim().toLowerCase())]);
+  e.target.reset();$('#createmsg').textContent='';put('applock',{type:'applock',hash:h,word:w});enter();
+});
+$('#forgotpin').addEventListener('click',()=>{recovering=!recovering;$('#pin').value='';gate()});
+let away=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){away=Date.now();return}
+  if(items.applock&&away&&Date.now()-away>60000){if($('#sheet').open)$('#sheet').close();unlocked=false;$('#cover').hidden=false;$('.shell').inert=true;gate()}
+});
+
+function useLocal(msg){col=null;try{items=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}ready=true;status(msg);render()}
+render();
+(async()=>{
+  try{
+    const db=await window.claude?.use('db'),user=await window.claude?.use('user'),uid=await user?.id();
+    if(!db||!uid)return useLocal('Saved on this device. Back up often from the Year tab.');
+    col=db.collection('data/users/'+uid);
+    const slow=setTimeout(()=>status('Still reaching your notebook…'),10000);
+    col.onSnapshot(s=>{
+      if(s.metadata.fromCache&&s.empty)return;
+      const next={};s.docs.forEach(d=>next[d.id]=d.data());
+      items=next;ready=true;
+      if(!s.metadata.hasPendingWrites&&!s.metadata.fromCache){clearTimeout(slow);status('Synced. Only you can see your entries.')}
+      render();
+    },()=>{clearTimeout(slow);ready=false;status('Could not load your notebook. Reload to try again.')});
+    /* an empty notebook may only report from cache */
+    const first=await col.get();
+    if(!ready&&first.empty&&!first.metadata.fromCache){ready=true;clearTimeout(slow);status('Synced. Only you can see your entries.');render()}
+  }catch(e){status('Could not load your notebook. Reload to try again.')}
+})();
+})();
+</script>
+
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
