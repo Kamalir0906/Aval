@@ -94,16 +94,18 @@ nav a{padding-inline:0;font-size:.75rem}
 #cover #create[hidden],#cover #enter[hidden]{display:none}
 #cover #create p{margin:0}
 @media(min-aspect-ratio:1/1){#cover #create{position:static;translate:none;margin:0 auto}}
+#cover [data-signin]{font-size:.9rem;padding:6px 16px;background:#fff;color:#3b1456}
 </style>
 
-<div id="cover"><img src="cover.jpg" alt="Watercolour of a woman with a crown of red and yellow flowers"><div class="hello"><h2>அவள்</h2><p id="greet">Hello, you</p><form id="enter"><input id="pin" type="password" autocomplete="off" placeholder="Enter PIN" aria-label="PIN" hidden> <button id="start">Start my day ✿</button></form><p id="pinmsg" role="status"></p><form id="create" hidden><b>Create your PIN</b><input id="cp" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="off" placeholder="New PIN, 4 to 8 digits" aria-label="New PIN, 4 to 8 digits"><input id="cp2" type="password" inputmode="numeric" required autocomplete="off" placeholder="Repeat PIN" aria-label="Repeat PIN"><input id="cw" type="text" minlength="3" required autocomplete="off" placeholder="Recovery word" aria-label="Recovery word"><button>Save and start ✿</button><p id="createmsg" role="status"></p></form><button id="forgotpin" type="button" hidden>Forgot PIN</button></div></div>
+<div id="cover"><img src="cover.jpg" alt="Watercolour of a woman with a crown of red and yellow flowers"><div class="hello"><h2>அவள்</h2><p id="greet">Hello, you</p><form id="enter"><input id="pin" type="password" autocomplete="off" placeholder="Enter PIN" aria-label="PIN" hidden> <button id="start">Start my day ✿</button></form><button type="button" data-signin hidden>Sign in with Google to sync</button><p id="pinmsg" role="status"></p><form id="create" hidden><b>Create your PIN</b><input id="cp" type="password" inputmode="numeric" pattern="[0-9]{4,8}" required autocomplete="off" placeholder="New PIN, 4 to 8 digits" aria-label="New PIN, 4 to 8 digits"><input id="cp2" type="password" inputmode="numeric" required autocomplete="off" placeholder="Repeat PIN" aria-label="Repeat PIN"><input id="cw" type="text" minlength="3" required autocomplete="off" placeholder="Recovery word" aria-label="Recovery word"><button>Save and start ✿</button><p id="createmsg" role="status"></p></form><button id="forgotpin" type="button" hidden>Forgot PIN</button></div></div>
 <div class="shell">
-<header><h1>அவள்</h1><span id="status">Opening your notebook…</span></header>
+<header><h1>அவள்</h1><span class="row"><span id="status">Opening your notebook…</span><button data-signin hidden>Sync with Google</button><button id="signout" hidden>Sign out</button></span></header>
 <nav id="nav" aria-label="Sections"></nav>
 <main id="view"></main>
 </div>
 <dialog id="sheet" aria-label="Details"></dialog>
 
+<script src="firebase-config.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
@@ -124,13 +126,6 @@ const by=k=>(a,b)=>String(a[k]||'~').localeCompare(String(b[k]||'~'));
 const LS='aval-items';
 function localSave(){try{localStorage.setItem(LS,JSON.stringify(items))}catch(e){status('Could not save on this device')}}
 function status(t){$('#status').textContent=t}
-function persist(id){
-  if(!col){localSave();return}
-  const data=items[id]?JSON.parse(JSON.stringify(items[id])):null;
-  chains[id]=(chains[id]||Promise.resolve()).then(()=>data?col.doc(id).set(data):col.doc(id).delete())
-   .then(()=>status('Saved and synced'))
-   .catch(()=>status('Last change was not saved. Check your connection and try again.'));
-}
 function put(id,v){items[id]=v;persist(id);render()}
 function patch(id,p){if(items[id])put(id,{...items[id],...p})}
 function add(v){const id=uidNew();put(id,{checks:[],notes:[],made:Date.now(),...v});return id}
@@ -310,7 +305,7 @@ document.addEventListener('change',async e=>{
   if(e.target.id!=='restore'||!e.target.files[0])return;
   try{const data=JSON.parse(await e.target.files[0].text());let n=0;
     for(const [k,v] of Object.entries(data))if(/^[a-z0-9]+$/i.test(k)&&v&&typeof v.type==='string'&&v.type!=='applock'){items[k]=v;n++}
-    localSave();render();status(n+' entries restored')}catch(x){status('That file is not an அவள் backup.')}
+    Object.keys(data).forEach(k=>items[k]&&persist(k));localSave();render();status(n+' entries restored')}catch(x){status('That file is not an அவள் backup.')}
 });
 document.addEventListener('compositionstart',()=>composing=true);
 document.addEventListener('compositionend',()=>{composing=false;if(dirty){dirty=false;setTimeout(render)}});
@@ -346,24 +341,60 @@ document.addEventListener('visibilitychange',()=>{
 
 function useLocal(msg){col=null;try{items=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}ready=true;status(msg);render()}
 render();
-(async()=>{
+/* sync: this device keeps a full copy; Firestore carries changes between devices */
+const CFG=window.FIREBASE_CONFIG,FB='https://www.gstatic.com/firebasejs/13.5.0/';
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
+let cloud=null,signIn=null,signOut=null;
+let pending=new Set();try{pending=new Set(JSON.parse(store('aval-pending'))||[])}catch(e){}
+function push(id){
+  const c=cloud,data=items[id]?JSON.parse(JSON.stringify(items[id])):null;
+  (data?c.set(id,data):c.del(id)).then(()=>status('Synced'),()=>status('Could not sync. Check your Firebase rules.'));
+}
+function persist(id){
+  localSave();
+  if(cloud)push(id);else if(CFG){pending.add(id);store('aval-pending',JSON.stringify([...pending]))}
+}
+useLocal(CFG?'Saved on this device. Sign in to sync.':'Sync is not set up yet. Saved on this device only.');
+if(CFG)(async()=>{
   try{
-    const db=await window.claude?.use('db'),user=await window.claude?.use('user'),uid=await user?.id();
-    if(!db||!uid)return useLocal('Saved on this device. Back up often from the Year tab.');
-    col=db.collection('data/users/'+uid);
-    const slow=setTimeout(()=>status('Still reaching your notebook…'),10000);
-    col.onSnapshot(s=>{
-      if(s.metadata.fromCache&&s.empty)return;
-      const next={};s.docs.forEach(d=>next[d.id]=d.data());
-      items=next;ready=true;
-      if(!s.metadata.hasPendingWrites&&!s.metadata.fromCache){clearTimeout(slow);status('Synced. Only you can see your entries.')}
-      render();
-    },()=>{clearTimeout(slow);ready=false;status('Could not load your notebook. Reload to try again.')});
-    /* an empty notebook may only report from cache */
-    const first=await col.get();
-    if(!ready&&first.empty&&!first.metadata.fromCache){ready=true;clearTimeout(slow);status('Synced. Only you can see your entries.');render()}
-  }catch(e){status('Could not load your notebook. Reload to try again.')}
+    const [A,U,F]=await Promise.all(['app','auth','firestore'].map(n=>import(FB+'firebase-'+n+'.js')));
+    const app=A.initializeApp(CFG),auth=U.getAuth(app);
+    const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+    signIn=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).catch(e=>{const m='Sign-in did not finish ('+e.code+').';status(m);$('#pinmsg').textContent=m});
+    signOut=async()=>{await F.waitForPendingWrites(db);await U.signOut(auth);[LS,'aval-uid','aval-pending'].forEach(k=>store(k,null));location.reload()};
+    let stop=null;
+    U.onAuthStateChanged(auth,user=>{
+      if(stop){stop();stop=null}cloud=null;
+      document.querySelectorAll('[data-signin]').forEach(b=>b.hidden=!!user);
+      $('#signout').hidden=!user;
+      if(!user){status('Saved on this device. Sign in to sync.');return}
+      status('Syncing…');
+      const col=F.collection(db,'users',user.uid,'items');
+      let started=false;
+      stop=F.onSnapshot(col,{includeMetadataChanges:true},snap=>{
+        if(!started){
+          if(snap.metadata.fromCache)return;
+          started=true;
+          const remote=new Set(snap.docs.map(d=>d.id)),linked=store('aval-uid');
+          if(linked&&linked!==user.uid){items={};pending.clear()}
+          cloud={set:(id,v)=>F.setDoc(F.doc(col,id),v),del:id=>F.deleteDoc(F.doc(col,id))};
+          const first=linked===user.uid?[]:Object.keys(items).filter(id=>!remote.has(id)&&!(id==='applock'&&remote.size));
+          const send=new Set([...pending,...first]);
+          const merged={};snap.docs.forEach(d=>merged[d.id]=d.data());
+          send.forEach(id=>{if(items[id])merged[id]=items[id];else delete merged[id]});
+          items=merged;store('aval-uid',user.uid);
+          send.forEach(push);pending.clear();store('aval-pending',null);
+        }else{const next={};snap.docs.forEach(d=>next[d.id]=d.data());items=next}
+        localSave();render();
+        status(snap.metadata.hasPendingWrites||snap.metadata.fromCache?'Saved here. Will sync when online.':'Synced as '+user.email);
+      },()=>status('Could not sync. Check your Firebase rules.'));
+    });
+  }catch(e){status('Sync could not start. Saved on this device only.')}
 })();
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-signin]')){if(signIn)signIn();else status('Sign-in is still loading. Check your internet connection.')}
+  if(e.target.id==='signout'&&signOut)signOut();
+});
 })();
 </script>
 
